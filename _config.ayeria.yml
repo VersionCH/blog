@@ -1,0 +1,36 @@
+progressBar: true
+menu:
+  主页: /
+  全部文章: /archives
+  文章分类: /categories
+  全部标签: /tags
+  友情链接: /friends
+  关于本站: /about
+cover:
+  enable: true
+  path: /images/a.png    # 背景图路径（放在主题或站点的 source/images/ 下）
+  logo: false                # 封面 Logo 图片路径，不需要设为 false
+word_count:
+  enable: true
+  only_article_visit: true    # 只在文章详情页显示（不在首页显示）
+excerpt_link: 显示更多...     # 截断按钮文字（在文章中插入 <!--more--> 标记截断位置）
+excerpt_all: false            # true: 首页只显示文章归档，不展示正文
+
+copy_btn: true                # 代码复制按钮
+share_enable: true            # 文章分享按钮
+share_china: true             # 使用国内社交平台
+share_text: 分享
+
+toc: true                     # 文章目录（单篇可通过 front-matter no_toc: true 关闭）
+image_viewer: true            # 图片点击放大
+rss: /atom.xml 
+layout:
+  article_width: 80rem
+  sidebar_width: 8rem
+mathjax: true
+
+katex:
+  enable: false
+  allpost: true               # false: 仅 front-matter 中 math:true 的文章开启
+  copy_tex: false
+since: 2026
