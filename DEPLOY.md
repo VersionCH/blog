@@ -46,39 +46,104 @@ map-site/
 └── tiles/           # 18k+ 张地图瓦片
 ```
 
-### 2.1 建桶并公开
+### 2.1 建桶
 
-1. **R2 → Create bucket**，名称 `xifyun-mc-map`，区域选 Auto。
-2. 进入桶 **Settings → Custom Domains → Add**，填 `map.xifyun.me`，确认自动添加的 DNS 记录。
-3. 状态从 `Initializing` 变成 `Active` 后，`https://map.xifyun.me/index.html` 就能访问。
+1. 控制台 **R2 object storage → Create bucket**
+2. 名称 `xifyun-mc-map`，Location 选 **Automatic**，Storage class **Standard**
+3. Create
 
-> R2 公共桶不做目录索引：访问 `https://map.xifyun.me/` 会返回 404。
-> 所以 `/mc` 直接跳到 `/index.html`；如果以后想要干净的根路径，
-> 再在 `map.xifyun.me/*` 上挂一个读 R2 的 Worker 做 `index.html`  rewrite。
+桶名、区域之后都能改，但自定义域名一旦绑定，改桶名会导致域名要重新绑。
 
-### 2.2 上传（18k 文件，用 rclone 的 S3 接口）
+### 2.2 绑定自定义域名（让 `map.xifyun.me` 指向桶）
 
-先在 **R2 → Manage R2 API Tokens** 建一个有 Object Read & Write 权限的 Token，记下
-Access Key ID / Secret Access Key 和 Account ID。
+1. 进入桶 → **Settings → Custom Domains → Add**
+2. 填 `map.xifyun.me` → **Continue**
+3. 页面会列出将要自动添加的 CNAME 记录，确认无误 → **Connect Domain**
+4. 等状态从 `Initializing` 变成 `Active`（一般 1–5 分钟）。卡住就点域名右侧 `...` → **Retry connection**
+5. 验证：浏览器打开 `https://map.xifyun.me/index.html`
+
+前提是 `xifyun.me` 这个 zone 和 R2 桶在**同一个 Cloudflare 账号**下；证书由 Cloudflare 自动签发。
+另外**不要**用 `r2.dev` 开发域名做生产：它被限速，也不支持缓存/WAF 规则。
+
+> R2 公共桶不做目录索引：`https://map.xifyun.me/` 会 404，必须带具体对象名。
+> 所以站点的 `/mc` 直接跳到 `/index.html`。想要干净的根路径，
+> 可以后面在 `map.xifyun.me/*` 上挂一个读 R2 的 Worker 做 rewrite。
+
+### 2.3 建上传用的 API Token
+
+1. **R2 → Manage R2 API Tokens → Create API token**
+2. Name 填 `map-upload`；Permissions 选 **Object Read & Write**
+3. **Specify bucket** 选 `xifyun-mc-map`（不要给整个账号的 Admin 权限）
+4. TTL 按需（长期上传就选永久），Create
+5. 立刻复制 **Access Key ID** 和 **Secret Access Key**——Secret 只显示一次
+
+再记下 **Account ID**（R2 概览页右侧，或控制台 URL 里的 32 位串）。
+S3 端点形如 `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`。
+
+### 2.4 配置 rclone（一次）
 
 ```powershell
-# 一次性配置远端（Windows）
+winget install Rclone.Rclone     # 没装的话；装完重开终端
+
 rclone config create r2 s3 provider=Cloudflare `
   access_key_id=<ACCESS_KEY_ID> `
   secret_access_key=<SECRET_ACCESS_KEY> `
-  endpoint=https://<ACCOUNT_ID>.r2.cloudflarestorage.com
+  endpoint=https://<ACCOUNT_ID>.r2.cloudflarestorage.com `
+  acl=private `
+  region=auto
 
-# 同步（首次约 1 GB，之后只传变化的文件）
-rclone sync X:\v\map-site r2:xifyun-mc-map --progress --transfers 32 --checkers 32
+rclone lsd r2:                   # 能列桶就说明凭证/端点没问题
 ```
 
-> 也可以用 `wrangler r2 object put`，但它一次只传一个对象，18k 文件不现实。
+### 2.5 上传
 
-### 2.3 缓存
+```powershell
+# 直接同步：map-site 的内容会落在桶根目录（index.html 对应 map.xifyun.me/index.html）
+rclone sync X:\v\map-site r2:xifyun-mc-map `
+  --progress --transfers 32 --checkers 32 `
+  --s3-chunk-size 32M --s3-upload-cutoff 32M
 
-R2 自定义域默认只缓存部分文件类型。建议在 **Caching → Cache Rules** 对
-`map.xifyun.me/tiles/*` 设置 Cache Everything、Edge TTL 30 天；`index.html`、`map.js`
-用短 TTL 或 `no-cache`，方便改完地图立刻生效。
+# 或使用仓库里的封装脚本
+pwsh -File X:\v\scripts\upload-map.ps1
+```
+
+上传完核对：`rclone size r2:xifyun-mc-map` 应该接近 **18,924 个对象 / 1.08 GiB**。
+
+> 不要用 `wrangler r2 object put` 传这片地图：它一次只传一个对象，1.8 万个文件不现实。
+> 398 MB 的 `overview.png` 超过 200 MiB 默认分片阈值，rclone 会自动走 multipart 上传。
+
+### 2.6 缓存规则
+
+R2 自定义域默认只缓存常见后缀（`.png`、`.js`、`.css` 等在内），瓦片本来就会命中缓存，
+只是 TTL 偏短。建议在 **Caching → Cache Rules** 加两条：
+
+| 匹配 | 策略 |
+|---|---|
+| `hostname eq map.xifyun.me` 且 `URI Path starts with /tiles/` | Cache eligibility: Eligible；Edge TTL 覆盖为 **1 个月**；Browser TTL **1 天** |
+| `hostname eq map.xifyun.me` 且 `URI Path in {/index.html, /map.js}` | 绕过缓存或 Edge TTL **5 分钟**，方便更新地图后立刻生效 |
+
+### 2.7 CORS
+
+`/mc` 是 301 跳到 `map.xifyun.me`，页面和瓦片同源，**不需要配 CORS**。
+只有当你把地图用 iframe/脚本嵌到别的域名下，才需要在桶 **Settings → CORS Policy** 放行来源。
+
+### 2.8 验收
+
+```powershell
+curl.exe -I https://map.xifyun.me/index.html          # 期望 200，content-type: text/html
+curl.exe -I https://map.xifyun.me/tiles/2/-22_-11.png # 期望 200，image/png
+```
+
+然后打开 `https://xifyun.me/mc`，确认 301 到地图且能拖动、缩放、加载瓦片。
+
+### 2.9 常见报错
+
+| 现象 | 原因 |
+|---|---|
+| `404 Object not found` | 域名还没 Active；或对象 key 不在桶根（比如误传成 `mc/index.html`）；或桶选错 |
+| `403 Forbidden` | 用的是 `r2.dev` 但没开 Public access；生产场景应走自定义域 |
+| 证书/连接错误 | 自定义域仍在 Initializing，或 zone 被 hold 住（Enterprise 才有） |
+| 地图能开但没有瓦片 | 上传时目录层级不对（应是 `tiles/...` 直接位于桶根），或缓存规则写成了 404 |
 
 ---
 
