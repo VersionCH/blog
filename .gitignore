@@ -6,3 +6,6 @@ node_modules/
 public/
 .deploy*/
 _multiconfig.yml
+
+# MC 地图源文件（1 GB+，由 Cloudflare R2 托管，不入库）
+map-site/
