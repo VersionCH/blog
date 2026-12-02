@@ -104,7 +104,7 @@ rclone sync X:\v\map-site r2:xifyun-mc-map `
   --s3-chunk-size 32M --s3-upload-cutoff 32M
 
 # 或使用仓库里的封装脚本
-pwsh -File X:\v\scripts\upload-map.ps1
+pwsh -File X:\v\tools\upload-map.ps1
 ```
 
 上传完核对：`rclone size r2:xifyun-mc-map` 应该接近 **18,924 个对象 / 1.08 GiB**。
