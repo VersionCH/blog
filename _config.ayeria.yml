@@ -37,3 +37,13 @@ katex:
 since: 2026
 favicon: /images/AAA.jpg        # 浏览器标签页图标
 logo: /images/AAA.jpg         # 侧边栏顶部 Logo
+subtitle:
+  enable: true
+  text: XIFYUN
+  text2:           # 可留空
+  text3:         # 最多三行
+  startDelay: 1000
+  typeSpeed: 200
+  loop: true
+  backSpeed: 100
+  showCursor: true
