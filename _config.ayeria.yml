@@ -9,7 +9,7 @@ menu:
   关于本站: /about
 cover:
   enable: true
-  path: /images/AAA.jpg    # 背景图路径（放在主题或站点的 source/images/ 下）
+  path: /images/a.png    # 背景图路径（放在主题或站点的 source/images/ 下）
   logo: TRUE               # 封面 Logo 图片路径，不需要设为 false
 word_count:
   enable: true
@@ -35,3 +35,5 @@ katex:
   allpost: true               # false: 仅 front-matter 中 math:true 的文章开启
   copy_tex: false
 since: 2026
+favicon: /images/AAA.jpg        # 浏览器标签页图标
+logo: /images/AAA.jpg         # 侧边栏顶部 Logo
