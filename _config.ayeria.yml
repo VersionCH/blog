@@ -10,8 +10,8 @@ menu:
 cover:
   enable: true
   path: /images/a.png    # 背景图路径（放在主题或站点的 source/images/ 下）
-  logo: TRUE               # 封面 Logo 图片路径，不需要设为 false
-word_count:
+  logo: false
+word_count:              # 封面 Logo 图片路径，不需要设为 false
   enable: true
   only_article_visit: true    # 只在文章详情页显示（不在首页显示）
 excerpt_link: 显示更多...     # 截断按钮文字（在文章中插入 <!--more--> 标记截断位置）
