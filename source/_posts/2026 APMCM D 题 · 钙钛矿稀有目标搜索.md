@@ -1,6 +1,7 @@
 ---
 title: 2026 APMCM D 题 · 钙钛矿稀有目标搜索
-date: 2026-11-29 17:25:19目categories:
+date: 2026-12-05 12:25:19
+categories:
   - [数学建模, APMCM]
 tags:
   - APMCM
