@@ -1,16 +1,17 @@
 ---
 title: 2026 APMCM D 题 · 钙钛矿稀有目标搜索
-date: 2026-11-29 17:25:19
-categories:
+date: 2026-11-29 17:25:19目categories:
+  - [数学建模, APMCM]
 tags:
+  - APMCM
+  - 量子计算
+  - 机器学习：Application of Special Purpose Quantum Computer to Rare-Target Search in
+Perovskite Candidate Materials
 ---
 
-> 题目：Application of Special Purpose Quantum Computer to Rare-Target Search in
-> Perovskite Candidate Materials
->
 > 本仓库按赛题三问分目录组织：`problem1_surrogate/`（代理模型 V̂）、
 > `problem2_qubo/`（双中心化 QUBO 与精确 argmin）、`problem3_encoding/`（族级编码与
-> 位宽预算），共享代码在 `common/`，论文与图在 `paper/`，所有运行产物在
+>位宽预算），共享代码在 `common/`，论文与图在 `paper/`，所有运行产物在
 > `results/problem1|2|3/`。
 
 ---
