@@ -74,7 +74,17 @@ hexo.extend.filter.register('after_render:html', (str) => {
   return str;
 });
 
-hexo.extend.filter.register('after_generate', () => {
+function writeNotFoundPage() {
   fs.mkdirSync(hexo.public_dir, { recursive: true });
   fs.writeFileSync(path.join(hexo.public_dir, '404.html'), NOT_FOUND_HTML);
+}
+
+// 主题自带 source/404.html（带背景图、页脚署名 Kaleid Scoper），
+// Hexo 8 会把它注册成同名的 route，落盘时间可能晚于 after_generate，
+// 因此这里同时覆盖 route 和磁盘文件，确保最终产物是我们这份。
+hexo.extend.filter.register('after_generate', () => {
+  hexo.route.set('404.html', NOT_FOUND_HTML);
+  writeNotFoundPage();
 });
+
+hexo.extend.filter.register('before_exit', writeNotFoundPage);
