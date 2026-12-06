@@ -65,6 +65,9 @@ const NOT_FOUND_HTML = `<!DOCTYPE html>
 
 hexo.extend.filter.register('after_render:html', (str) => {
   if (typeof str !== 'string') return str;
+  if (str.includes('Copyrights &copy;')) {
+    str = str.split('Copyrights &copy;').join('版权所有 &copy;');
+  }
   if (str.includes(DEFAULT_COPYRIGHT)) {
     return str.split(DEFAULT_COPYRIGHT).join(LICENSE_TEXT);
   }
