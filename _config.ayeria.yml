@@ -35,6 +35,7 @@ katex:
   allpost: true               # false: 仅 front-matter 中 math:true 的文章开启
   copy_tex: false
 since: 2026
+copyright_type: 2            # 0-关闭 1-文章 front-matter 声明才显示 2-所有文章显示
 favicon: /images/AAA.jpg        # 浏览器标签页图标
 logo: /images/AAA.jpg         # 侧边栏顶部 Logo
 subtitle:
