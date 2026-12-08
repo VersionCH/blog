@@ -102,3 +102,8 @@ theme: ayeria
 ## Docs: https://hexo.io/docs/one-command-deployment
 deploy:
   type: ''
+
+# Sitemap（hexo-generator-seo-friendly-sitemap）
+## 生成 https://xifyun.me/sitemap.xml，供搜索引擎收录
+sitemap:
+  path: sitemap.xml
