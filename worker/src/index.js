@@ -16,6 +16,17 @@ const KEY_LATEST = 'mc:latest';
 const KEY_ERROR = 'mc:last_error';
 const QUERY_INTERVAL_MS = 12 * 60 * 1000;
 
+// 只允许本站页面调用；直接访问、curl、其他站点都会被拒
+const ALLOWED_ORIGINS = ['https://xifyun.me', 'https://www.xifyun.me'];
+
+function isSameSite(request) {
+  const origin = request.headers.get('Origin') || '';
+  const referer = request.headers.get('Referer') || '';
+  return ALLOWED_ORIGINS.some(
+    (o) => origin === o || referer === o || referer.startsWith(o + '/')
+  );
+}
+
 function monthKey(d) {
   const date = d || new Date();
   return `mc:usage:${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
@@ -28,6 +39,7 @@ function json(body, status, extra) {
       {
         'content-type': 'application/json; charset=utf-8',
         'access-control-allow-origin': '*',
+        'x-robots-tag': 'noindex',
         'cache-control': 'no-store'
       },
       extra || {}
@@ -119,6 +131,14 @@ export default {
 
     if (url.pathname !== '/mc-status' && url.pathname !== '/mc-status/') {
       return json({ error: 'not_found' }, 404);
+    }
+
+    if (!isSameSite(request)) {
+      return json(
+        { error: 'forbidden', message: 'This endpoint is only available from xifyun.me' },
+        403,
+        { 'x-robots-tag': 'noindex' }
+      );
     }
 
     const latest = await env.MC_STATUS.get(KEY_LATEST);
