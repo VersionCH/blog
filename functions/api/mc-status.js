@@ -10,12 +10,14 @@ const UPSTREAM = 'https://uapis.cn/api/v1/game/minecraft/serverstatus';
 const DEFAULT_SERVER = 'mc.xifyun.me';
 
 function json(body, status, extraHeaders) {
+  const ok = status === 200;
   return new Response(body, {
     status: status || 200,
     headers: Object.assign(
       {
         'content-type': 'application/json; charset=utf-8',
-        'cache-control': 'public, max-age=15',
+        // 成功结果缓存 15 秒，失败结果不缓存，避免把上游抖动固化下来
+        'cache-control': ok ? 'public, max-age=15' : 'no-store',
         'access-control-allow-origin': '*'
       },
       extraHeaders || {}

@@ -145,33 +145,51 @@
     clearPlayers(message || '状态服务暂时不可用，稍后再试');
   }
 
+  function requestOnce() {
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+    return fetch(endpoint + '?t=' + Date.now(), { signal: controller.signal, cache: 'no-store' })
+      .then(function (res) {
+        clearTimeout(timeout);
+        return res;
+      }, function (err) {
+        clearTimeout(timeout);
+        throw err;
+      });
+  }
+
   function load() {
     if (loading) return;
     loading = true;
     setPill('is-loading', '查询中…');
 
-    var controller = new AbortController();
-    var timeout = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
-
-    fetch(endpoint + '?t=' + Date.now(), { signal: controller.signal, cache: 'no-store' })
+    requestOnce()
       .then(function (res) {
-        clearTimeout(timeout);
+        // 上游抖动（5xx）时自动重试一次
+        if (res.status >= 500) {
+          return new Promise(function (resolve) {
+            setTimeout(function () { resolve(requestOnce()); }, 2500);
+          });
+        }
+        return res;
+      })
+      .then(function (res) {
         if (res.status === 404) {
           renderOffline();
           return null;
         }
         if (!res.ok) {
-          renderError('接口返回 HTTP ' + res.status);
+          renderError(res.status >= 500
+            ? '上游接口暂时不可用（HTTP ' + res.status + '），请稍后再试'
+            : '接口返回 HTTP ' + res.status);
           return null;
         }
         return res.json();
       })
       .then(function (data) {
-        if (!data) return;
-        renderOnline(data);
+        if (data) renderOnline(data);
       })
       .catch(function () {
-        clearTimeout(timeout);
         renderError('无法连接状态服务');
       })
       .then(function () {
