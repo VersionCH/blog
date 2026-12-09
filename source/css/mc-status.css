@@ -1,0 +1,231 @@
+.mc {
+  --mc-green: #23a55a;
+  --mc-red: #d83c3e;
+  --mc-blue: #4f9cf9;
+  margin: 1.2rem 0;
+}
+
+.mc-card {
+  border: 1px solid rgba(127, 127, 127, 0.22);
+  border-radius: 14px;
+  background: rgba(127, 127, 127, 0.08);
+  padding: 1.2rem 1.4rem;
+}
+
+.mc-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.mc-favicon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  image-rendering: pixelated;
+  flex: 0 0 auto;
+}
+
+.mc-title {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.mc-title h3 {
+  margin: 0;
+  font-size: 1.15em;
+  line-height: 1.4;
+}
+
+.mc-sub {
+  margin: 0.15rem 0 0;
+  opacity: 0.6;
+  font-size: 0.8em;
+}
+
+.mc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.mc-pill::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.mc-pill.is-online {
+  color: var(--mc-green);
+  background: rgba(35, 165, 90, 0.14);
+  border-color: rgba(35, 165, 90, 0.35);
+}
+
+.mc-pill.is-offline {
+  color: var(--mc-red);
+  background: rgba(216, 60, 62, 0.12);
+  border-color: rgba(216, 60, 62, 0.35);
+}
+
+.mc-pill.is-loading,
+.mc-pill.is-error {
+  color: var(--mc-blue);
+  background: rgba(79, 156, 249, 0.12);
+  border-color: rgba(79, 156, 249, 0.32);
+}
+
+.mc-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.9rem 1.2rem;
+  margin: 1.1rem 0 0.4rem;
+}
+
+.mc-meta > div {
+  min-width: 0;
+}
+
+.mc-meta dt {
+  font-size: 0.75em;
+  opacity: 0.55;
+  margin-bottom: 0.15rem;
+}
+
+.mc-meta dd {
+  margin: 0;
+  font-size: 0.95em;
+  word-break: break-all;
+}
+
+.mc-meta code {
+  font-size: 0.95em;
+  padding: 0.05rem 0.35rem;
+  border-radius: 5px;
+  background: rgba(127, 127, 127, 0.16);
+}
+
+.mc-copy {
+  margin-left: 0.3rem;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.75em;
+  border-radius: 5px;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mc-copy:hover {
+  border-color: var(--mc-blue);
+  color: var(--mc-blue);
+}
+
+.mc-motd {
+  margin: 0.9rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid rgba(127, 127, 127, 0.35);
+  font-size: 0.9em;
+  white-space: pre-wrap;
+  opacity: 0.85;
+}
+
+.mc-motd:empty {
+  display: none;
+}
+
+.mc-online h4 {
+  margin: 1.2rem 0 0.6rem;
+  font-size: 0.95em;
+}
+
+.mc-count {
+  opacity: 0.55;
+  font-weight: 400;
+}
+
+.mc-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mc-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.6rem 0.22rem 0.25rem;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.14);
+  border: 1px solid rgba(127, 127, 127, 0.18);
+  font-size: 0.85em;
+}
+
+.mc-player img {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  image-rendering: pixelated;
+  background: rgba(127, 127, 127, 0.25);
+}
+
+.mc-player .mc-initial {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75em;
+  background: rgba(127, 127, 127, 0.28);
+}
+
+.mc-empty {
+  font-size: 0.85em;
+  opacity: 0.6;
+}
+
+.mc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.3rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(127, 127, 127, 0.16);
+  font-size: 0.8em;
+}
+
+.mc-updated {
+  opacity: 0.55;
+}
+
+.mc-btn {
+  padding: 0.3rem 0.9rem;
+  border-radius: 7px;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  background: transparent;
+  color: inherit;
+  font-size: 0.95em;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.mc-btn:hover {
+  border-color: var(--mc-blue);
+  color: var(--mc-blue);
+}
+
+.mc-note {
+  margin: 0.8rem 0 0;
+  font-size: 0.78em;
+  opacity: 0.5;
+}

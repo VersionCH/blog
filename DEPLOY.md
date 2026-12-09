@@ -170,3 +170,19 @@ Cloudflare Pages 会自动识别输出目录里的 `_redirects`，所以菜单�
 - [ ] `https://map.xifyun.me/index.html` 能加载地图与瓦片
 - [ ] 站点导航「MC私服」跳到地图
 - [ ] `overview.png` 压缩后再上传（398 MB 对访客不友好）
+
+---
+
+## 5. MC 服务器状态页（GTNH）
+
+`/status/` 页面通过 Cloudflare Pages Function `functions/api/mc-status.js` 代理
+UAPI 的 `game/minecraft/serverstatus` 接口，前端不接触 apikey。
+
+Pages 项目 → **Settings → Environment variables** 可配置：
+
+| 变量 | 必填 | 说明 |
+|---|---|---|
+| `MC_API_KEY` | 否 | UAPI 的 apikey。不配也能查（走匿名额度），配了用你的额度 |
+| `MC_SERVER` | 否 | 服务器地址，默认 `mc.xifyun.me` |
+
+改完环境变量需要重新部署一次才生效。接口返回缓存 15 秒，页面每 30 秒刷新一次。
