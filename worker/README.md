@@ -3,23 +3,35 @@
 每 12 分钟调用一次 UAPI 的 MC 状态接口，把结果存进 Workers KV，
 前端只读 KV，不再直接打上游接口。
 
-- 读取地址：`https://api.xifyun.me/mc-status`
-- Cron：`*/12 * * * *`（见 `wrangler.toml`）
-- 存储：KV 命名空间 `MC_STATUS`
-  - `mc:latest` 最新一次成功的状态（含 `_fetched_at`）
-  - `mc:usage:YYYY-MM` 当月已用次数
-  - `mc:last_error` 最近一次失败原因（24h 过期）
+## 当前部署状态（2026-12-09）
+
+| 项 | 值 |
+|---|---|
+| Worker | `xifyun-mc-status` |
+| 读取地址 | `https://api.xifyun.me/mc-status` |
+| KV 命名空间 | `MC_STATUS`（id `a475cef394dc439090ace11a4678f9ad`） |
+| Cron | `*/12 * * * *` |
+| Secret | `MC_API_KEY`（已写入） |
+
+如果 cron 没有按时触发，读写接口发现 `mc:latest` 超过 12 分钟时也会补采一次，
+所以页面不会停在旧数据上；补采同样受月度额度保护。
 
 ## 额度说明
 
 12 分钟一次 = 5 次/小时 = 120 次/天 ≈ **3600 次/月**，比 3500 的额度多约 100 次。
-所以 Worker 里用 `MONTHLY_BUDGET=3400` 兜底：用到 3400 次后当月不再请求，
-页面显示最后一次采集的数据（约月末最后 1~2 天）。
+Worker 里用 `MONTHLY_BUDGET=3400` 兜底：用到 3400 次后当月不再请求，
+页面继续显示最后一次数据。
 
-想全月都不缺数据，把 `wrangler.toml` 里的 cron 改成 `*/13 * * * *`（约 3323 次/月），
-并同步调整页面上的说明文字。
+想全月都不缺数据，把 cron 改成 `*/13 * * * *`（约 3323 次/月）。
 
-## 部署步骤
+## 更新部署
+
+KV 和自定义域已经建好了，以后改代码只要重新上传脚本即可（二选一）：
+
+- 在 Cloudflare 控制台 Workers → `xifyun-mc-status` → 编辑代码 → Deploy
+- 或者本地 `wrangler deploy --config worker/wrangler.toml`（需要先 `wrangler login`）
+
+首次部署的完整步骤（留作参考）：
 
 ```powershell
 # 1. 安装并登录
