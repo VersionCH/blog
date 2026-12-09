@@ -7,7 +7,8 @@
 
   var endpoint = root.getAttribute('data-endpoint') || '/api/mc-status';
   var REFRESH_MS = 30000;
-  var TIMEOUT_MS = 10000;
+  var TIMEOUT_MS = 15000;
+  var firstLoad = true;
 
   root.innerHTML = [
     '<div class="mc-card">',
@@ -161,7 +162,8 @@
   function load() {
     if (loading) return;
     loading = true;
-    setPill('is-loading', '查询中…');
+    // 只有首次加载才显示「查询中」，后续刷新保留旧数据，避免闪烁
+    if (firstLoad) setPill('is-loading', '查询中…');
 
     requestOnce()
       .then(function (res) {
@@ -194,6 +196,7 @@
       })
       .then(function () {
         loading = false;
+        firstLoad = false;
         if (updatedEl) updatedEl.textContent = '最后更新 ' + nowText() + ' · 每 30 秒自动刷新';
       });
   }
