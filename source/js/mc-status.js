@@ -6,8 +6,9 @@
   if (!root) return;
 
   var endpoint = root.getAttribute('data-endpoint') || '/api/mc-status';
-  var REFRESH_MS = 30000;
-  var TIMEOUT_MS = 15000;
+  var fallbackEndpoint = '/api/mc-status';
+  var REFRESH_MS = 60000;
+  var TIMEOUT_MS = 20000;
   var firstLoad = true;
 
   root.innerHTML = [
@@ -36,7 +37,7 @@
     '    <button id="mc-refresh" class="mc-btn" type="button">刷新</button>',
     '  </div>',
     '</div>',
-    '<p class="mc-note">数据来自第三方查询接口，每 30 秒自动刷新一次；服务器未公开玩家列表时只显示人数。</p>'
+    '<p class="mc-note">服务器状态每 12 分钟采集一次（月额度 3500 次），页面每分钟自动刷新；服务器未公开玩家列表时只显示人数。</p>'
   ].join('');
 
   var pill = document.getElementById('mc-pill');
@@ -54,6 +55,7 @@
 
   var timer = null;
   var loading = false;
+  var lastFetched = '';
 
   function setPill(cls, text) {
     if (!pill) return;
@@ -64,6 +66,10 @@
   function nowText() {
     var d = new Date();
     return d.toLocaleTimeString('zh-CN', { hour12: false });
+  }
+
+  function lastFetchedText() {
+    return lastFetched ? '数据时间 ' + lastFetched : '';
   }
 
   function clearPlayers(text) {
@@ -106,6 +112,13 @@
 
     setPill(online ? 'is-online' : 'is-offline', online ? '在线' : '离线');
 
+    if (data && data._fetched_at) {
+      var fetched = new Date(data._fetched_at);
+      if (!isNaN(fetched.getTime())) {
+        lastFetched = fetched.toLocaleTimeString('zh-CN', { hour12: false });
+      }
+    }
+
     if (data && data.version) versionEl.textContent = String(data.version);
     if (data && typeof data.players === 'number') playersEl.textContent = String(data.players);
     if (data && typeof data.max_players === 'number') maxEl.textContent = String(data.max_players);
@@ -146,10 +159,10 @@
     clearPlayers(message || '状态服务暂时不可用，稍后再试');
   }
 
-  function requestOnce() {
+  function requestOnce(url) {
     var controller = new AbortController();
     var timeout = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
-    return fetch(endpoint + '?t=' + Date.now(), { signal: controller.signal, cache: 'no-store' })
+    return fetch(url, { signal: controller.signal, cache: 'no-store' })
       .then(function (res) {
         clearTimeout(timeout);
         return res;
@@ -165,39 +178,59 @@
     // 只有首次加载才显示「查询中」，后续刷新保留旧数据，避免闪烁
     if (firstLoad) setPill('is-loading', '查询中…');
 
-    requestOnce()
+    var primary = endpoint + (endpoint.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+
+    function handle(res) {
+      if (res.status === 404) {
+        renderOffline();
+        return null;
+      }
+      if (res.status === 503) {
+        renderError('状态数据还在采集，稍后会自动刷新');
+        return null;
+      }
+      if (!res.ok) {
+        renderError(res.status >= 500
+          ? '上游接口暂时不可用（HTTP ' + res.status + '），请稍后再试'
+          : '接口返回 HTTP ' + res.status);
+        return null;
+      }
+      return res.json();
+    }
+
+    requestOnce(primary)
       .then(function (res) {
-        // 上游抖动（5xx）时自动重试一次
+        // Worker 不可用时（未部署 / 挂了）退回 Pages Function，仍能出数据
+        if (res.status >= 500 && fallbackEndpoint && fallbackEndpoint !== endpoint) {
+          return requestOnce(fallbackEndpoint + '?t=' + Date.now());
+        }
         if (res.status >= 500) {
           return new Promise(function (resolve) {
-            setTimeout(function () { resolve(requestOnce()); }, 2500);
+            setTimeout(function () { resolve(requestOnce(primary)); }, 2500);
           });
         }
         return res;
       })
-      .then(function (res) {
-        if (res.status === 404) {
-          renderOffline();
-          return null;
-        }
-        if (!res.ok) {
-          renderError(res.status >= 500
-            ? '上游接口暂时不可用（HTTP ' + res.status + '），请稍后再试'
-            : '接口返回 HTTP ' + res.status);
-          return null;
-        }
-        return res.json();
-      })
+      .then(handle)
       .then(function (data) {
         if (data) renderOnline(data);
       })
       .catch(function () {
+        if (fallbackEndpoint && fallbackEndpoint !== endpoint) {
+          return requestOnce(fallbackEndpoint + '?t=' + Date.now())
+            .then(handle)
+            .then(function (data) { if (data) renderOnline(data); })
+            .catch(function () { renderError('无法连接状态服务'); });
+        }
         renderError('无法连接状态服务');
       })
       .then(function () {
         loading = false;
         firstLoad = false;
-        if (updatedEl) updatedEl.textContent = '最后更新 ' + nowText() + ' · 每 30 秒自动刷新';
+        if (updatedEl) {
+          var fetched = lastFetchedText();
+          updatedEl.textContent = (fetched || ('最后更新 ' + nowText())) + ' · 每分钟刷新';
+        }
       });
   }
 

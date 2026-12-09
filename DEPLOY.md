@@ -186,3 +186,14 @@ Pages 项目 → **Settings → Environment variables** 可配置：
 | `MC_SERVER` | 否 | 服务器地址，默认 `mc.xifyun.me` |
 
 改完环境变量需要重新部署一次才生效。接口返回缓存 15 秒，页面每 30 秒刷新一次。
+
+---
+
+## 6. 状态采集 Worker（每 12 分钟）
+
+`/status/` 页面的数据不再实时查接口，而是由 `worker/` 下的 Cloudflare Worker
+每 12 分钟采集一次、存进 KV，页面读 `https://api.xifyun.me/mc-status`。
+
+- 部署步骤和额度说明见 [`worker/README.md`](worker/README.md)
+- 12 分钟 ≈ 3600 次/月，额度 3500，Worker 里用 `MONTHLY_BUDGET=3400` 自动封顶
+- Worker 未部署时，前端会自动退回 Pages Function `/api/mc-status` 实时查询（仅兜底）

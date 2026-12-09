@@ -1,0 +1,24 @@
+name = "xifyun-mc-status"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+# 每 12 分钟采集一次（5 次/小时 ≈ 3600 次/月）
+# 月度额度 3500，这里用 MONTHLY_BUDGET 兜底，超出就跳过，避免把额度打爆
+[triggers]
+crons = ["*/12 * * * *"]
+
+[vars]
+MC_SERVER = "mc.xifyun.me"
+MONTHLY_BUDGET = "3400"
+CACHE_SECONDS = "300"
+
+# 部署前先执行：wrangler kv namespace create MC_STATUS
+# 把返回的 id 填到下面
+[[kv_namespaces]]
+binding = "MC_STATUS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# 自定义域名，deploy 时会自动建 DNS 记录和证书
+[[routes]]
+pattern = "api.xifyun.me"
+custom_domain = true
