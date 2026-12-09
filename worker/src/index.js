@@ -40,17 +40,24 @@ async function fetchUpstream(env) {
   const headers = { 'user-agent': 'xifyun.me-mc-status' };
   if (env.MC_API_KEY) headers.apikey = env.MC_API_KEY;
 
-  const res = await fetch(`${UPSTREAM}?server=${encodeURIComponent(server)}`, {
-    headers,
-    cf: { cacheTtl: 0 }
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`upstream ${res.status}: ${text.slice(0, 200)}`);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(`${UPSTREAM}?server=${encodeURIComponent(server)}`, {
+      headers,
+      signal: controller.signal,
+      cf: { cacheTtl: 0 }
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(`upstream ${res.status}: ${text.slice(0, 200)}`);
 
-  const data = JSON.parse(text);
-  data._fetched_at = new Date().toISOString();
-  data._server = server;
-  return data;
+    const data = JSON.parse(text);
+    data._fetched_at = new Date().toISOString();
+    data._server = server;
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** 采集 + 写库，带月度额度保护。返回 { data } 或 { skipped, used, budget } */
